@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>서울 내 집 짓기</title>
+</head>
+<body style="background:#0b192c; color:white; font-family:sans-serif; padding:20px; max-width:600px; margin:auto;">
+  <h1 style="text-align:center;">🏗️ 이 예산으로 서울에 내 집 짓기</h1>
+  <div style="background:#10233e; border:2px solid #38bdf8; padding:15px; border-radius:10px; margin-bottom:15px;">
+    <div>목표 예산: 
+      <button onclick="setMax(20000)">2억</button>
+      <button onclick="setMax(30000)">3억</button>
+      <button onclick="setMax(50000)">5억</button>
+    </div>
+    <h2 id="status" style="color:#fbbf24; margin:10px 0 0;">계산 중...</h2>
+  </div>
+  <div id="box"></div>
+  <button id="btn" onclick="done()" style="width:100%; padding:15px; font-size:16px; font-weight:bold; background:#38bdf8; border:none; border-radius:8px; cursor:pointer;">🏛️ 준공 신청하기</button>
+  <div id="res" style="display:none; background:#0d213d; border:2px solid #fbbf24; padding:15px; border-radius:10px; margin-top:15px;"></div>
+
+<script>
+let max = 30000;
+const list = [
+  { t: '📍 입지', v: 2, o: [['경기 외곽 논두렁',3000],['서울 달동네',7000],['노원·중랑 빌라촌',12000],['마포·성수 협소부지',18000],['한강변 역세권',25000],['청담·한남 뷰',35000]] },
+  { t: '📐 면적', v: 2, o: [['3.5평 초소형',1500],['7평 원룸',3500],['14평 협소주택',6500],['24평 국민평형',11000],['35평 마당주택',16000],['50평 대저택',23000]] },
+  { t: '🧱 자재', v: 2, o: [['샌드위치 판넬',500],['드라이비트',1800],['적벽돌+강마루',4000],['원목+시스템창호',7000],['노출콘크리트+통유리',11000],['천연대리석+징크',17000]] },
+  { t: '🌡️ 단열', v: 2, o: [['단열 없음',0],['얇은 스티로폼',1000],['일반 이중창',2500],['우레탄+삼중유리',4500],['패시브하우스급',7500],['핵방공호급',11000]] },
+  { t: '✨ 설계', v: 2, o: [['무도면 직영시공',0],['기성 도면 복붙',1000],['신진 건축가',2500],['중견 건축가 특화설계',5000],['스타 건축가',9000],['프리츠커상 거장',15000]] }
+];
+
+function render() {
+  document.getElementById('box').innerHTML = list.map((x, i) => `
+    <div style="background:#10233e; border:1px solid #38bdf8; padding:12px; border-radius:8px; margin-bottom:10px;">
+      <b>${x.t}</b>: <span id="t${i}">${x.o[x.v][0]}</span> (<span id="c${i}" style="color:#fbbf24;">${x.o[x.v][1]}만원</span>)<br>
+      <input type="range" min="0" max="5" value="${x.v}" style="width:100%; margin-top:8px;" oninput="upd(${i}, this.value)">
+    </div>
+  `).join('');
+  calc();
+}
+function upd(i, v) {
+  list[i].v = +v;
+  document.getElementById('t'+i).innerText = list[i].o[v][0];
+  document.getElementById('c'+i).innerText = list[i].o[v][1] + '만원';
+  calc();
+}
+function setMax(m) { max = m; calc(); }
+function calc() {
+  const used = list.reduce((a, b) => a + b.o[b.v][1], 0);
+  const rem = max - used;
+  const st = document.getElementById('status'), btn = document.getElementById('btn');
+  if (rem < 0) {
+    st.innerText = `사용: ${used}만원 / 초과: ${Math.abs(rem)}만원 🚨`;
+    st.style.color = '#f87171'; btn.disabled = true;
+  } else {
+    st.innerText = `사용: ${used}만원 / 남은 예산: ${rem}만원`;
+    st.style.color = '#4ade80'; btn.disabled = false;
+  }
+}
+function done() {
+  const [l, a, m, i, d] = list.map(x => x.v);
+  let msg = '⚖️ 무난한 현실 타협 하우스 완성!';
+  if (l >= 4 && a <= 1 && i <= 1) msg = '🔥 한강뷰 3평짜리 통유리 인간 한증막 완성!';
+  else if (a >= 4 && m === 0) msg = '🏭 태풍 불면 날아가는 50평 대형 물류창고 완성!';
+  else if (l <= 1 && (m >= 4 || d >= 4)) msg = '🏛️ 논두렁 한가운데 떨어진 현대미술관 완성!';
+  else if (i >= 4 && m <= 1) msg = '🛡️ 겉은 폐가, 속은 스위스 핵방공호 완성!';
+  const r = document.getElementById('res');
+  r.style.display = 'block';
+  r.innerHTML = `<h3 style="color:#fbbf24; margin:0;">${msg}</h3>`;
+}
+render();
+</script>
+</body>
+</html>
